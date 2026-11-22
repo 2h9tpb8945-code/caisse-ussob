@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Caisse Buvette - Club</title>
+  <style>
+    /* ==========================================================================
+       1. STYLES GÉNÉRAUX ET MISE EN PAGE
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+      color: #222;
+    }
+
+    header {
+      background: #2c3e50;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .titre-club {
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .horloge {
+      font-size: 0.9rem;
+      color: #ecf0f1;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-param {
+      background: #bdc3c7;
+      color: #2c3e50;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+    }
+
+    .conteneur {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px;
+      display: grid;
+      gap: 12px;
+    }
+
+    /* ==========================================================================
+       2. ZONE CENTRALE (GRILLE DE PRODUITS + PAVÉ NUMÉRIQUE)
+       ========================================================================== */
+    .zone-milieu {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 650px) {
+      .zone-milieu {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .carte {
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .carte h2 {
+      margin: 0 0 10px 0;
+      font-size: 1rem;
+      color: #2c3e50;
+    }
+
+    .grille-produits {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .btn-produit {
+      background: #e0e0e0;
+      color: #111;
+      min-height: 76px;
+      padding: 10px;
+      font-size: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+    }
+
+    .prix-produit {
+      color: #1e8449;
+      font-size: 1rem;
+    }
+
+    .ecran-qte {
+      background: #fff;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+      font-size: 1.8rem;
+      text-align: center;
+      padding: 8px;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .pave {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .btn-touche {
+      background: #ecf0f1;
+      color: #2c3e50;
+      padding: 14px 0;
+      font-size: 1.2rem;
+    }
+
+    .btn-clear {
+      background: #e74c3c;
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       3. PANIER ET ENCAISSEMENT
+       ========================================================================== */
+    .panier-ligne {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 6px;
+      border-bottom: 1px solid #eee;
+      font-size: 1.05rem;
+    }
+
+    .panier-haut {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .btn-annuler {
+      background: #f44336;
+      color: #fff;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+    }
+
+    .ligne-total-especes {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 6px 0 12px 0;
+    }
+
+    .total-txt {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #27ae60;
+      margin: 0;
+    }
+
+    .bloc-especes-droite {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="password"] {
+      padding: 10px;
+      font-size: 1.05rem;
+      border: 1px solid #bbb;
+      border-radius: 8px;
+    }
+
+    /* Tous les boutons de paiement partagent la même taille */
+    .btn-paiement {
+      width: 100%;
+      padding: 13px;
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+
+    .btn-vert {
+      background: #27ae60;
+      color: #fff;
+    }
+
+    .btn-bleu {
+      background: #2980b9;
+      color: #fff;
+    }
+
+    .btn-orange {
+      background: #e67e22;
+      color: #fff;
+    }
+
+    .btn-fonce {
+      background: #d35400;
+      color: #fff;
+      margin-bottom: 0;
+    }
+
+    .rendu-txt {
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-top: 10px;
+      min-height: 24px;
+    }
+
+    /* ==========================================================================
+       4. FENÊTRES MODALES (NOTES, MOT DE PASSE, PARAMÈTRES / BILAN Z)
+       ========================================================================== */
+    .modal-fond {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-boite {
+      background: #fff;
+      border-radius: 12px;
+      padding: 18px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-gris {
+      background: #95a5a6;
+      color: #fff;
+      padding: 10px 14px;
+    }
+
+    .note-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       EN-TÊTE (Titre du club, Horloge, Bouton Paramètres)
+       ======================================================================== -->
+  <header>
+    <div>
+      <div class="titre-club">NOM DU CLUB BUVETTE</div>
+      <div class="horloge" id="horloge">--/--/---- - --:--:--</div>
+    </div>
+    <button class="btn-param" onclick="ouvrirMotDePasse()">⚙️ Paramètres</button>
+  </header>
+
+  <div class="conteneur">
+    <!-- ======================================================================
+         ZONE CENTRALE (Grille de produits à gauche / Pavé numérique à droite)
+         ====================================================================== -->
+    <div class="zone-milieu">
+      <!-- 1. Grille des produits -->
+      <div class="carte">
+        <h2>Produits</h2>
+        <div class="grille-produits" id="grilleProduits"></div>
+      </div>
+
+      <!-- 2. Pavé numérique & gestion de la quantité -->
+      <div class="carte">
+        <h2>Quantité</h2>
+        <div class="ecran-qte" id="afficheQte">1</div>
+        <div class="pave">
+          <button class="btn-touche" onclick="ajouterChiffre('7')">7</button>
+          <button class="btn-touche" onclick="ajouterChiffre('8')">8</button>
+          <button class="btn-touche" onclick="ajouterChiffre('9')">9</button>
+          <button class="btn-touche" onclick="ajouterChiffre('4')">4</button>
+          <button class="btn-touche" onclick="ajouterChiffre('5')">5</button>
+          <button class="btn-touche" onclick="ajouterChiffre('6')">6</button>
+          <button class="btn-touche" onclick="ajouterChiffre('1')">1</button>
+          <button class="btn-touche" onclick="ajouterChiffre('2')">2</button>
+          <button class="btn-touche" onclick="ajouterChiffre('3')">3</button>
+          <button class="btn-touche btn-clear" onclick="effacerQte()">C</button>
+          <button class="btn-touche" onclick="ajouterChiffre('0')">0</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         ZONE PANIER / COMMANDE EN COURS
+         ====================================================================== -->
+    <div class="carte">
+      <div class="panier-haut">
+        <h2 style="margin:0;">Panier en cours</h2>
+        <button class="btn-annuler" onclick="effacerPanier()">Annuler Panier</button>
+      </div>
+      <div id="listePanier"></div>
+    </div>
+
+    <!-- ======================================================================
+         ZONE ENCAISSEMENT ET PAIEMENTS (Total, Espèces à droite, CB, Notes)
+         ====================================================================== -->
+    <div class="carte">
+      <h2>Encaissement</h2>
+      <div class="ligne-total-especes">
+        <div class="total-txt" id="afficheTotal">Total : 0.00 €</div>
+        <div class="bloc-especes-droite">
+          <label for="montantRecu">Espèces reçues (€) :</label>
+          <input type="text" inputmode="decimal" id="montantRecu" placeholder="0.00" style="width:120px;" oninput="calculerMonnaieAuto()" />
+        </div>
+      </div>
+      <button class="btn-paiement btn-vert" onclick="validerEspeces()">Valider Espèces</button>
+      <button class="btn-paiement btn-bleu" onclick="encaisserCB()">Paiement par CB</button>
+      <button class="btn-paiement btn-orange" onclick="ouvrirModalNote()">Mettre sur un Compte (Note)</button>
+      <button class="btn-paiement btn-fonce" onclick="ouvrirModalListeNotes()">📋 Consulter les Notes / Ardoises</button>
+      <div class="rendu-txt" id="afficheRendu">Rendu monnaie : 0.00 €</div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       FENÊTRES MODALES
+       ======================================================================== -->
+
+  <!-- Modal : Saisie du nom pour mettre sur une note -->
+  <div class="modal-fond" id="modalNote">
+    <div class="modal-boite">
+      <h2>Mettre sur le compte</h2>
+      <p>Nom de la personne :</p>
+      <input type="text" id="nomClientNote" placeholder="Ex. Dupont" style="width:100%;" />
+      <div class="modal-actions">
+        <button class="btn-gris" onclick="fermerModal('modalNote')">Annuler</button>
+        <button class="btn-orange" style="padding:10px 14px;" onclick="validerCompte()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal : Consultation et règlement des notes / ardoises -->
+  <div class="modal-fond" id="modalListeNotes">
+    <div class="modal-boite">
+      <h2>Comptes en cours (Notes)</h2>
+      <div id="contenuListeNotes"></div>
+      <div id="infoNotes" style="margin-top:8px; font-weight:bold;"></div>
+      <div class="modal-actions">
+        <button class="btn-gris" onclick="fermerModal('modalListeNotes')">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal : Mot de passe administrateur -->
+  <div class="modal-fond" id="modalMdp">
+    <div class="modal-boite">
+      <h2>Accès Paramètres</h2>
+      <p>Entrez le mot de passe admin :</p>
+      <input type="password" id="champMdp" style="width:100%;" />
+      <div id="erreurMdp" style="color:red; margin-top:8px;"></div>
+      <div class="modal-actions">
+        <button class="btn-gris" onclick="fermerModal('modalMdp')">Annuler</button>
+        <button class="btn-bleu" style="padding:10px 14px;" onclick="verifierMdp()">Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal : Paramétrage, Bilan de la journée (Z) et Export .txt -->
+  <div class="modal-fond" id="modalParam">
+    <div class="modal-boite">
+      <h2>Zone Paramétrage / Bilan Z</h2>
+      <div id="contenuBilan" style="white-space:pre-line; background:#f8f9fa; padding:10px; border-radius:8px; margin-bottom:10px;"></div>
+      <h3>Quantités vendues par produit</h3>
+      <div id="contenuVentesProd" style="margin-bottom:12px;"></div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn-paiement btn-bleu" style="margin:0;" onclick="exporterHistoriqueTxt()">💾 Télécharger l'historique (.txt)</button>
+        <button class="btn-annuler" onclick="adminViderPanier()">Vider le panier en cours</button>
+        <button class="btn-paiement btn-orange" style="margin:0;" onclick="reinitialiserBilan()">Réinitialiser le Bilan du jour</button>
+      </div>
+      <div id="infoParam" style="margin-top:8px; font-weight:bold;"></div>
+      <div class="modal-actions">
+        <button class="btn-gris" onclick="fermerModal('modalParam')">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       LOGIQUE JAVASCRIPT (PRODUITS, PANIER, ENCAISSEMENT, BILAN & EXPORT)
+       ======================================================================== -->
+  <script>
+    // Liste des produits (Nom, Prix)
+    const produits = [
+      ["Bière Blonde", 2.00],
+      ["Bière de Noël", 3.00],
+      ["Bière Sirop", 2.00],
+      ["Panini Chèvre-Jambon", 3.00],
+      ["Panini Fromage à raclette-Jambon", 3.00]
+    ];
+
+    // État de la commande en cours
+    let panier = {};
+    let totalCommande = 0.0;
+    let qteCourante = "1";
+
+    // Bilan de la journée (Z de caisse) persisté dans localStorage
+    let ventesTotales = JSON.parse(localStorage.getItem("buvette_ventes_totales")) || {
+      especes: 0.0,
+      cb: 0.0,
+      notes: 0.0
+    };
+
+    // Nombre d'unités vendues par produit
+    let ventesParProduit = JSON.parse(localStorage.getItem("buvette_ventes_prod")) || {};
+    produits.forEach(([nom]) => {
+      if (typeof ventesParProduit[nom] !== "number") ventesParProduit[nom] = 0;
+    });
+
+    // Notes / ardoises clients et historique des ventes
+    let notesClients = JSON.parse(localStorage.getItem("buvette_notes")) || {};
+    let historiqueLignes = JSON.parse(localStorage.getItem("buvette_historique")) || [];
+
+    function sauvegarderEtat() {
+      localStorage.setItem("buvette_ventes_totales", JSON.stringify(ventesTotales));
+      localStorage.setItem("buvette_ventes_prod", JSON.stringify(ventesParProduit));
+      localStorage.setItem("buvette_notes", JSON.stringify(notesClients));
+      localStorage.setItem("buvette_historique", JSON.stringify(historiqueLignes));
+    }
+
+    // Horloge en temps réel
+    function mettreAJourHorloge() {
+      const maintenant = new Date();
+      document.getElementById("horloge").textContent = maintenant.toLocaleString("fr-FR");
+    }
+    setInterval(mettreAJourHorloge, 1000);
+    mettreAJourHorloge();
+
+    // Construction de la grille des produits
+    function afficherProduits() {
+      const grille = document.getElementById("grilleProduits");
+      grille.innerHTML = "";
+      produits.forEach(([nom, prix]) => {
+        const btn = document.createElement("button");
+        btn.className = "btn-produit";
+        btn.innerHTML = `<span>${nom}</span><span class="prix-produit">${prix.toFixed(2)} €</span>`;
+        btn.onclick = () => ajouterAuPanier(nom, prix);
+        grille.appendChild(btn);
+      });
+    }
+
+    // Gestion du pavé numérique de quantité
+    function ajouterChiffre(chiffre) {
+      qteCourante = (qteCourante === "1") ? chiffre : qteCourante + chiffre;
+      document.getElementById("afficheQte").textContent = qteCourante;
+    }
+
+    function effacerQte() {
+      qteCourante = "1";
+      document.getElementById("afficheQte").textContent = qteCourante;
+    }
+
+    // Gestion du panier
+    function ajouterAuPanier(nom, prix) {
+      let qte = parseInt(qteCourante, 10);
+      if (isNaN(qte) || qte <= 0) qte = 1;
+      if (!panier[nom]) panier[nom] = { prix, qte: 0 };
+      panier[nom].qte += qte;
+      qteCourante = "1";
+      document.getElementById("afficheQte").textContent = qteCourante;
+      actualiserPanier();
+    }
+
+    function actualiserPanier() {
+      const liste = document.getElementById("listePanier");
+      liste.innerHTML = "";
+      totalCommande = 0.0;
+
+      Object.entries(panier).forEach(([nom, info]) => {
+        const sousTotal = info.qte * info.prix;
+        totalCommande += sousTotal;
+        const div = document.createElement("div");
+        div.className = "panier-ligne";
+        div.innerHTML = `<span>${info.qte}x ${nom}</span><strong>${sousTotal.toFixed(2)} €</strong>`;
+        liste.appendChild(div);
+      });
+
+      document.getElementById("afficheTotal").textContent = `Total : ${totalCommande.toFixed(2)} €`;
+      calculerMonnaieAuto();
+    }
+
+    function effacerPanier() {
+      panier = {};
+      totalCommande = 0.0;
+      qteCourante = "1";
+      document.getElementById("afficheQte").textContent = "1";
+      document.getElementById("montantRecu").value = "";
+      document.getElementById("afficheRendu").style.color = "#222";
+      document.getElementById("afficheRendu").textContent = "Rendu monnaie : 0.00 €";
+      actualiserPanier();
+    }
+
+    // Calcul automatique de la monnaie à rendre
+    function calculerMonnaieAuto() {
+      const renduEl = document.getElementById("afficheRendu");
+      if (totalCommande === 0) {
+        renduEl.style.color = "#222";
+        renduEl.textContent = "Rendu monnaie : 0.00 €";
+        return;
+      }
+      const brut = document.getElementById("montantRecu").value.replace(",", ".").trim();
+      if (!brut) {
+        renduEl.style.color = "gray";
+        renduEl.textContent = "Rendu monnaie : 0.00 € (Appoint)";
+        return;
+      }
+      const recu = parseFloat(brut);
+      if (isNaN(recu)) {
+        renduEl.style.color = "red";
+        renduEl.textContent = "Entrez un montant valide !";
+      } else if (recu < totalCommande) {
+        renduEl.style.color = "red";
+        renduEl.textContent = `Montant insuffisant (Manque ${(totalCommande - recu).toFixed(2)} €)`;
+      } else {
+        renduEl.style.color = "green";
+        renduEl.textContent = `Rendu monnaie : ${(recu - totalCommande).toFixed(2)} €`;
+      }
+    }
+
+    // Enregistrement des ventes par produit et dans l'historique
+    function enregistrerVentesEtHistorique(mode, montant, client = "") {
+      Object.entries(panier).forEach(([nom, info]) => {
+        ventesParProduit[nom] = (ventesParProduit[nom] || 0) + info.qte;
+      });
+      const horodatage = new Date().toLocaleString("fr-FR");
+      const articles = Object.entries(panier).map(([nom, info]) => `${info.qte}x ${nom}`).join(", ");
+      const suffixeClient = client ? ` (${client})` : "";
+      historiqueLignes.push(`[${horodatage}] [${mode}]${suffixeClient} : ${articles} -> ${montant.toFixed(2)} €`);
+      sauvegarderEtat();
+    }
+
+    // Encaissement espèces
+    function validerEspeces() {
+      if (totalCommande === 0) return;
+      const brut = document.getElementById("montantRecu").value.replace(",", ".").trim();
+      const recu = brut ? parseFloat(brut) : totalCommande;
+      if (isNaN(recu) || recu < totalCommande) {
+        document.getElementById("afficheRendu").style.color = "red";
+        document.getElementById("afficheRendu").textContent = "Montant insuffisant ou invalide !";
+        return;
+      }
+      const rendu = recu - totalCommande;
+      ventesTotales.especes += totalCommande;
+      enregistrerVentesEtHistorique("ESPECES", totalCommande);
+      document.getElementById("afficheRendu").style.color = "green";
+      document.getElementById("afficheRendu").textContent = `Vente espèces validée ! Rendu : ${rendu.toFixed(2)} €`;
+      setTimeout(effacerPanier, 1500);
+    }
+
+    // Encaissement carte bancaire
+    function encaisserCB() {
+      if (totalCommande === 0) return;
+      ventesTotales.cb += totalCommande;
+      enregistrerVentesEtHistorique("CB", totalCommande);
+      document.getElementById("afficheRendu").style.color = "blue";
+      document.getElementById("afficheRendu").textContent = `Paiement par CB validé (${totalCommande.toFixed(2)} €)`;
+      setTimeout(effacerPanier, 1500);
+    }
+
+    // Gestion des notes / ardoises clients
+    function ouvrirModalNote() {
+      if (totalCommande === 0) return;
+      document.getElementById("nomClientNote").value = "";
+      document.getElementById("modalNote").style.display = "flex";
+      document.getElementById("nomClientNote").focus();
+    }
+
+    function validerCompte() {
+      const nom = document.getElementById("nomClientNote").value.trim();
+      if (!nom) return;
+      if (!notesClients[nom]) notesClients[nom] = [];
+      Object.entries(panier).forEach(([nomProd, info]) => {
+        for (let i = 0; i < info.qte; i++) {
+          notesClients[nom].push({ nom: nomProd, prix: info.prix });
+        }
+      });
+      ventesTotales.notes += totalCommande;
+      enregistrerVentesEtHistorique("NOTE", totalCommande, nom);
+      fermerModal("modalNote");
+      document.getElementById("afficheRendu").style.color = "#e67e22";
+      document.getElementById("afficheRendu").textContent = `Ajouté au compte de ${nom}`;
+      setTimeout(effacerPanier, 1500);
+    }
+
+    function ouvrirModalListeNotes() {
+      document.getElementById("infoNotes").textContent = "";
+      rafraichirNotes();
+      document.getElementById("modalListeNotes").style.display = "flex";
+    }
+
+    function rafraichirNotes() {
+      const zone = document.getElementById("contenuListeNotes");
+      zone.innerHTML = "";
+      const noms = Object.keys(notesClients);
+      if (noms.length === 0) {
+        zone.innerHTML = "<p>Aucune note en cours.</p>";
+        return;
+      }
+      noms.forEach((nom) => {
+        const totalPers = notesClients[nom].reduce((acc, item) => acc + item.prix, 0);
+        const div = document.createElement("div");
+        div.className = "note-item";
+        div.innerHTML = `
+          <span><strong>${nom}</strong> - ${totalPers.toFixed(2)} €</span>
+          <button class="btn-vert" style="padding:8px 12px;" onclick="reglerNote('${nom.replace(/'/g, "\\'")}')">Régler</button>
+        `;
+        zone.appendChild(div);
+      });
+    }
+
+    function reglerNote(nom) {
+      delete notesClients[nom];
+      sauvegarderEtat();
+      rafraichirNotes();
+      document.getElementById("infoNotes").style.color = "green";
+      document.getElementById("infoNotes").textContent = `Note de ${nom} réglée avec succès !`;
+    }
+
+    // Sécurité et page de paramétrage
+    function ouvrirMotDePasse() {
+      document.getElementById("champMdp").value = "";
+      document.getElementById("erreurMdp").textContent = "";
+      document.getElementById("modalMdp").style.display = "flex";
+      document.getElementById("champMdp").focus();
+    }
+
+    function verifierMdp() {
+      if (document.getElementById("champMdp").value === "1234") {
+        fermerModal("modalMdp");
+        ouvrirParametres();
+      } else {
+        document.getElementById("erreurMdp").textContent = "Mot de passe incorrect !";
+      }
+    }
+
+    function ouvrirParametres() {
+      document.getElementById("infoParam").textContent = "";
+      rafraichirBilanModal();
+      document.getElementById("modalParam").style.display = "flex";
+    }
+
+    function rafraichirBilanModal() {
+      const totalJour = ventesTotales.especes + ventesTotales.cb + ventesTotales.notes;
+      document.getElementById("contenuBilan").textContent =
+        `💵 Ventes Espèces : ${ventesTotales.especes.toFixed(2)} €\n` +
+        `💳 Ventes Carte (CB) : ${ventesTotales.cb.toFixed(2)} €\n` +
+        `📋 Enregistré sur Notes : ${ventesTotales.notes.toFixed(2)} €\n` +
+        `-----------------------------------------\n` +
+        `💰 TOTAL ENCAISSÉ DU JOUR : ${totalJour.toFixed(2)} €`;
+
+      const zoneProd = document.getElementById("contenuVentesProd");
+      zoneProd.innerHTML = produits.map(([nom]) =>
+        `<div style="padding:3px 0;">${nom} : <strong>${ventesParProduit[nom] || 0} vendu(s)</strong></div>`
+      ).join("");
+    }
+
+    function adminViderPanier() {
+      if (confirm("Voulez-vous vraiment vider le panier en cours ?")) {
+        effacerPanier();
+        document.getElementById("infoParam").style.color = "green";
+        document.getElementById("infoParam").textContent = "Panier vidé avec succès !";
+      }
+    }
+
+    function reinitialiserBilan() {
+      if (confirm("Voulez-vous vraiment réinitialiser le bilan de la journée et les compteurs de ventes ?")) {
+        ventesTotales = { especes: 0.0, cb: 0.0, notes: 0.0 };
+        produits.forEach(([nom]) => { ventesParProduit[nom] = 0; });
+        sauvegarderEtat();
+        rafraichirBilanModal();
+        document.getElementById("infoParam").style.color = "green";
+        document.getElementById("infoParam").textContent = "Bilan et compteurs de ventes réinitialisés !";
+      }
+    }
+
+    // Export du bilan et de l'historique en fichier texte (.txt)
+    function exporterHistoriqueTxt() {
+      const totalJour = ventesTotales.especes + ventesTotales.cb + ventesTotales.notes;
+      let texte = "=== BILAN BUVETTE ===\n";
+      texte += `Espèces : ${ventesTotales.especes.toFixed(2)} €\n`;
+      texte += `CB : ${ventesTotales.cb.toFixed(2)} €\n`;
+      texte += `Notes : ${ventesTotales.notes.toFixed(2)} €\n`;
+      texte += `Total : ${totalJour.toFixed(2)} €\n\n`;
+      texte += "=== VENTES PAR PRODUIT ===\n";
+      produits.forEach(([nom]) => {
+        texte += `${nom} : ${ventesParProduit[nom] || 0} vendu(s)\n`;
+      });
+      texte += "\n=== HISTORIQUE DES VENTES ===\n";
+      texte += historiqueLignes.length ? historiqueLignes.join("\n") : "Aucune vente enregistrée.";
+
+      const blob = new Blob([texte], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const lien = document.createElement("a");
+      const dateStr = new Date().toISOString().slice(0, 10);
+      lien.href = url;
+      lien.download = `historique_ventes_${dateStr}.txt`;
+      lien.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function fermerModal(id) {
+      document.getElementById(id).style.display = "none";
+    }
+
+    // Initialisation au chargement de la page
+    afficherProduits();
+    actualiserPanier();
+  </script>
+</body>
+</html>
