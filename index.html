@@ -3,9 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Caisse Buvette - Club</title>
+  <title>USSOB</title>
+  
+  <!-- Intégration de la bibliothèque EmailJS pour l'envoi automatique -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
   <style>
-    /* ==========================================================================
+/* ==========================================================================
        1. STYLES GÉNÉRAUX ET MISE EN PAGE
        ========================================================================== */
     * {
@@ -15,7 +19,7 @@
 
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #f0f2f5;
       color: #222;
     }
@@ -49,7 +53,7 @@
     }
 
     button:active {
-      transform: scale(0.98);
+      transform: scale(0.97);
     }
 
     .btn-param {
@@ -57,29 +61,6 @@
       color: #2c3e50;
       padding: 10px 14px;
       font-size: 0.95rem;
-    }
-
-    .conteneur {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 12px;
-      display: grid;
-      gap: 12px;
-    }
-
-    /* ==========================================================================
-       2. ZONE CENTRALE (GRILLE DE PRODUITS + PAVÉ NUMÉRIQUE)
-       ========================================================================== */
-    .zone-milieu {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 650px) {
-      .zone-milieu {
-        grid-template-columns: 1fr;
-      }
     }
 
     .carte {
@@ -95,16 +76,17 @@
       color: #2c3e50;
     }
 
+    /* ==========================================================================
+       2. ZONE CENTRALE (GRILLE DE PRODUITS + PAVÉ NUMÉRIQUE)
+       ========================================================================== */
     .grille-produits {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
 
     .btn-produit {
       background: #e0e0e0;
       color: #111;
-      min-height: 76px;
       padding: 10px;
       font-size: 0.95rem;
       display: flex;
@@ -113,6 +95,7 @@
       align-items: center;
       text-align: center;
       gap: 4px;
+      border-radius: 8px;
     }
 
     .prix-produit {
@@ -172,8 +155,8 @@
     .btn-annuler {
       background: #f44336;
       color: #fff;
-      padding: 12px 14px;
-      font-size: 0.95rem;
+      padding: 10px 12px;
+      font-size: 0.9rem;
     }
 
     .ligne-total-especes {
@@ -186,7 +169,7 @@
     }
 
     .total-txt {
-      font-size: 1.4rem;
+      font-size: 1.3rem;
       font-weight: bold;
       color: #27ae60;
       margin: 0;
@@ -208,7 +191,6 @@
       border-radius: 8px;
     }
 
-    /* Tous les boutons de paiement partagent la même taille */
     .btn-paiement {
       width: 100%;
       padding: 13px;
@@ -216,29 +198,13 @@
       margin-bottom: 8px;
     }
 
-    .btn-vert {
-      background: #27ae60;
-      color: #fff;
-    }
-
-    .btn-bleu {
-      background: #2980b9;
-      color: #fff;
-    }
-
-    .btn-orange {
-      background: #e67e22;
-      color: #fff;
-    }
-
-    .btn-fonce {
-      background: #d35400;
-      color: #fff;
-      margin-bottom: 0;
-    }
+    .btn-vert { background: #27ae60; color: #fff; }
+    .btn-bleu { background: #2980b9; color: #fff; }
+    .btn-orange { background: #e67e22; color: #fff; }
+    .btn-fonce { background: #d35400; color: #fff; margin-bottom: 0; }
 
     .rendu-txt {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: bold;
       margin-top: 10px;
       min-height: 24px;
@@ -291,33 +257,146 @@
       border-radius: 8px;
       margin-bottom: 8px;
     }
+
+    .champ-tablette {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .champ-tablette label {
+      font-size: 0.92rem;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+
+    /* ==========================================================================
+       5. ADAPTATION ÉCRANS (PC, TABLETTE ET TÉLÉPHONE)
+       ========================================================================== */
+
+    /* PC / Grand écran (plus de 1024px) */
+    @media (min-width: 1025px) {
+      .conteneur {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 16px;
+        display: grid;
+        grid-template-columns: 2fr 1fr 1.5fr;
+        gap: 16px;
+        align-items: start;
+      }
+
+      .zone-milieu {
+        display: contents;
+      }
+
+      .grille-produits {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .btn-produit {
+        min-height: 85px;
+      }
+    }
+
+    /* Tablette (601px à 1024px) */
+    @media (min-width: 601px) and (max-width: 1024px) {
+      .conteneur {
+        max-width: 100%;
+        padding: 12px;
+        display: grid;
+        gap: 12px;
+      }
+
+      .zone-milieu {
+        display: grid;
+        grid-template-columns: 1.8fr 1fr;
+        gap: 12px;
+      }
+
+      .grille-produits {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .btn-produit {
+        min-height: 80px;
+      }
+    }
+
+    /* Téléphone (600px ou moins) */
+    @media (max-width: 600px) {
+      header {
+        padding: 10px;
+      }
+
+      .titre-club {
+        font-size: 1.05rem;
+      }
+
+      .horloge {
+        font-size: 0.8rem;
+      }
+
+      .conteneur {
+        padding: 8px;
+        gap: 10px;
+      }
+
+      .zone-milieu {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .grille-produits {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .btn-produit {
+        min-height: 64px;
+        font-size: 0.88rem;
+        padding: 6px;
+      }
+
+      .btn-touche {
+        padding: 11px 0;
+        font-size: 1.1rem;
+      }
+
+      .carte {
+        padding: 10px;
+      }
+
+      .btn-paiement {
+        padding: 11px;
+        font-size: 0.95rem;
+      }
+    }
   </style>
 </head>
 <body>
 
-  <!-- ========================================================================
-       EN-TÊTE (Titre du club, Horloge, Bouton Paramètres)
-       ======================================================================== -->
+  <!-- EN-TÊTE -->
   <header>
     <div>
-      <div class="titre-club">NOM DU CLUB BUVETTE</div>
+      <div class="titre-club">USSOB - BUVETTE</div>
       <div class="horloge" id="horloge">--/--/---- - --:--:--</div>
     </div>
     <button class="btn-param" onclick="ouvrirMotDePasse()">⚙️ Paramètres</button>
   </header>
 
   <div class="conteneur">
-    <!-- ======================================================================
-         ZONE CENTRALE (Grille de produits à gauche / Pavé numérique à droite)
-         ====================================================================== -->
+    <!-- ZONE CENTRALE -->
     <div class="zone-milieu">
-      <!-- 1. Grille des produits -->
+      <!-- 1. Produits -->
       <div class="carte">
         <h2>Produits</h2>
         <div class="grille-produits" id="grilleProduits"></div>
       </div>
 
-      <!-- 2. Pavé numérique & gestion de la quantité -->
+      <!-- 2. Quantité -->
       <div class="carte">
         <h2>Quantité</h2>
         <div class="ecran-qte" id="afficheQte">1</div>
@@ -337,9 +416,7 @@
       </div>
     </div>
 
-    <!-- ======================================================================
-         ZONE PANIER / COMMANDE EN COURS
-         ====================================================================== -->
+    <!-- ZONE PANIER -->
     <div class="carte">
       <div class="panier-haut">
         <h2 style="margin:0;">Panier en cours</h2>
@@ -348,9 +425,7 @@
       <div id="listePanier"></div>
     </div>
 
-    <!-- ======================================================================
-         ZONE ENCAISSEMENT ET PAIEMENTS (Total, Espèces à droite, CB, Notes)
-         ====================================================================== -->
+    <!-- ZONE ENCAISSEMENT -->
     <div class="carte">
       <h2>Encaissement</h2>
       <div class="ligne-total-especes">
@@ -362,33 +437,40 @@
       </div>
       <button class="btn-paiement btn-vert" onclick="validerEspeces()">Valider Espèces</button>
       <button class="btn-paiement btn-bleu" onclick="encaisserCB()">Paiement par CB</button>
-      <button class="btn-paiement btn-orange" onclick="ouvrirModalNote()">Mettre sur un Compte (Note)</button>
-      <button class="btn-paiement btn-fonce" onclick="ouvrirModalListeNotes()">📋 Consulter les Notes / Ardoises</button>
+      <button class="btn-paiement btn-orange" onclick="ouvrirModalNote()">Mettre sur une Note</button>
+      <button class="btn-paiement btn-fonce" onclick="ouvrirModalListeNotes()">📋 Consulter les Notes</button>
       <div class="rendu-txt" id="afficheRendu">Rendu monnaie : 0.00 €</div>
     </div>
   </div>
 
-  <!-- ========================================================================
-       FENÊTRES MODALES
-       ======================================================================== -->
+  <!-- MODALES -->
 
-  <!-- Modal : Saisie du nom pour mettre sur une note -->
+  <!-- Modal Note : Sélection d'une note existante ou création d'une nouvelle note -->
   <div class="modal-fond" id="modalNote">
     <div class="modal-boite">
-      <h2>Mettre sur le compte</h2>
-      <p>Nom de la personne :</p>
-      <input type="text" id="nomClientNote" placeholder="Ex. Dupont" style="width:100%;" />
-      <div class="modal-actions">
+      <h2>Mettre sur une note</h2>
+
+      <div id="listeNotesExistantes" style="margin-bottom:14px;"></div>
+
+      <div id="zoneNouvelleNote" style="display:none; border-top:1px solid #ddd; padding-top:12px;">
+        <p style="margin:0 0 8px 0;">Nom de la personne pour la nouvelle note :</p>
+        <input type="text" id="nomClientNote" placeholder="Ex. Dupont" style="width:100%;" />
+        <div class="modal-actions">
+          <button class="btn-orange" style="padding:10px 14px;" onclick="validerNouvelleNote()">Enregistrer la note</button>
+        </div>
+      </div>
+
+      <div class="modal-actions" style="justify-content:space-between;">
+        <button class="btn-bleu" style="padding:10px 14px;" onclick="afficherChampNouvelleNote()">➕ Créer nouvelle note</button>
         <button class="btn-gris" onclick="fermerModal('modalNote')">Annuler</button>
-        <button class="btn-orange" style="padding:10px 14px;" onclick="validerCompte()">Enregistrer</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal : Consultation et règlement des notes / ardoises -->
+  <!-- Modal Liste Notes -->
   <div class="modal-fond" id="modalListeNotes">
     <div class="modal-boite">
-      <h2>Comptes en cours (Notes)</h2>
+      <h2>Notes en cours</h2>
       <div id="contenuListeNotes"></div>
       <div id="infoNotes" style="margin-top:8px; font-weight:bold;"></div>
       <div class="modal-actions">
@@ -397,7 +479,7 @@
     </div>
   </div>
 
-  <!-- Modal : Mot de passe administrateur -->
+  <!-- Modal Mot de passe -->
   <div class="modal-fond" id="modalMdp">
     <div class="modal-boite">
       <h2>Accès Paramètres</h2>
@@ -411,16 +493,27 @@
     </div>
   </div>
 
-  <!-- Modal : Paramétrage, Bilan de la journée (Z) et Export .txt -->
+  <!-- Modal Paramètres & Bilan Z -->
   <div class="modal-fond" id="modalParam">
     <div class="modal-boite">
       <h2>Zone Paramétrage / Bilan Z</h2>
+
+      <div class="champ-tablette">
+        <label for="nomTablette">Nom / Numéro de la tablette :</label>
+        <input
+          type="text"
+          id="nomTablette"
+          placeholder="Ex. Tablette 1"
+          onchange="mettreAJourNomTablette()"
+        />
+      </div>
+
       <div id="contenuBilan" style="white-space:pre-line; background:#f8f9fa; padding:10px; border-radius:8px; margin-bottom:10px;"></div>
       <h3>Quantités vendues par produit</h3>
       <div id="contenuVentesProd" style="margin-bottom:12px;"></div>
       <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn-paiement btn-vert" style="margin:0;" onclick="envoyerZparMail()">📧 Envoyer le bilan Z par e-mail</button>
         <button class="btn-paiement btn-bleu" style="margin:0;" onclick="exporterHistoriqueTxt()">💾 Télécharger l'historique (.txt)</button>
-        <button class="btn-annuler" onclick="adminViderPanier()">Vider le panier en cours</button>
         <button class="btn-paiement btn-orange" style="margin:0;" onclick="reinitialiserBilan()">Réinitialiser le Bilan du jour</button>
       </div>
       <div id="infoParam" style="margin-top:8px; font-weight:bold;"></div>
@@ -430,11 +523,21 @@
     </div>
   </div>
 
-  <!-- ========================================================================
-       LOGIQUE JAVASCRIPT (PRODUITS, PANIER, ENCAISSEMENT, BILAN & EXPORT)
-       ======================================================================== -->
   <script>
-    // Liste des produits (Nom, Prix)
+    // CONFIGURATION EMAILJS ET DESTINATAIRE
+    const EMAILJS_PUBLIC_KEY = "VOTRE_PUBLIC_KEY";   // Remplacez par votre Public Key
+    const EMAILJS_SERVICE_ID = "VOTRE_SERVICE_ID";   // Remplacez par votre Service ID
+    const EMAILJS_TEMPLATE_ID = "VOTRE_TEMPLATE_ID"; // Remplacez par votre Template ID
+    const EMAIL_DESTINATAIRE = "votre_adresse@exemple.fr"; // L'adresse destinataire
+
+    // Initialisation EmailJS
+    (function() {
+      if (typeof emailjs !== "undefined" && EMAILJS_PUBLIC_KEY !== "VOTRE_PUBLIC_KEY") {
+        emailjs.init(EMAILJS_PUBLIC_KEY);
+      }
+    })();
+
+    // Produits
     const produits = [
       ["Bière Blonde", 2.00],
       ["Bière de Noël", 3.00],
@@ -443,36 +546,41 @@
       ["Panini Fromage à raclette-Jambon", 3.00]
     ];
 
-    // État de la commande en cours
     let panier = {};
     let totalCommande = 0.0;
     let qteCourante = "1";
 
-    // Bilan de la journée (Z de caisse) persisté dans localStorage
+    let nomTablette = localStorage.getItem("buvette_nom_tablette") || "Tablette 1";
+
     let ventesTotales = JSON.parse(localStorage.getItem("buvette_ventes_totales")) || {
       especes: 0.0,
       cb: 0.0,
       notes: 0.0
     };
 
-    // Nombre d'unités vendues par produit
     let ventesParProduit = JSON.parse(localStorage.getItem("buvette_ventes_prod")) || {};
     produits.forEach(([nom]) => {
       if (typeof ventesParProduit[nom] !== "number") ventesParProduit[nom] = 0;
     });
 
-    // Notes / ardoises clients et historique des ventes
     let notesClients = JSON.parse(localStorage.getItem("buvette_notes")) || {};
     let historiqueLignes = JSON.parse(localStorage.getItem("buvette_historique")) || [];
 
     function sauvegarderEtat() {
+      localStorage.setItem("buvette_nom_tablette", nomTablette);
       localStorage.setItem("buvette_ventes_totales", JSON.stringify(ventesTotales));
       localStorage.setItem("buvette_ventes_prod", JSON.stringify(ventesParProduit));
       localStorage.setItem("buvette_notes", JSON.stringify(notesClients));
       localStorage.setItem("buvette_historique", JSON.stringify(historiqueLignes));
     }
 
-    // Horloge en temps réel
+    function mettreAJourNomTablette() {
+      const champ = document.getElementById("nomTablette");
+      nomTablette = (champ.value || "").trim() || "Tablette 1";
+      champ.value = nomTablette;
+      sauvegarderEtat();
+    }
+
     function mettreAJourHorloge() {
       const maintenant = new Date();
       document.getElementById("horloge").textContent = maintenant.toLocaleString("fr-FR");
@@ -480,7 +588,6 @@
     setInterval(mettreAJourHorloge, 1000);
     mettreAJourHorloge();
 
-    // Construction de la grille des produits
     function afficherProduits() {
       const grille = document.getElementById("grilleProduits");
       grille.innerHTML = "";
@@ -493,7 +600,6 @@
       });
     }
 
-    // Gestion du pavé numérique de quantité
     function ajouterChiffre(chiffre) {
       qteCourante = (qteCourante === "1") ? chiffre : qteCourante + chiffre;
       document.getElementById("afficheQte").textContent = qteCourante;
@@ -504,7 +610,6 @@
       document.getElementById("afficheQte").textContent = qteCourante;
     }
 
-    // Gestion du panier
     function ajouterAuPanier(nom, prix) {
       let qte = parseInt(qteCourante, 10);
       if (isNaN(qte) || qte <= 0) qte = 1;
@@ -544,7 +649,6 @@
       actualiserPanier();
     }
 
-    // Calcul automatique de la monnaie à rendre
     function calculerMonnaieAuto() {
       const renduEl = document.getElementById("afficheRendu");
       if (totalCommande === 0) {
@@ -571,7 +675,6 @@
       }
     }
 
-    // Enregistrement des ventes par produit et dans l'historique
     function enregistrerVentesEtHistorique(mode, montant, client = "") {
       Object.entries(panier).forEach(([nom, info]) => {
         ventesParProduit[nom] = (ventesParProduit[nom] || 0) + info.qte;
@@ -579,11 +682,10 @@
       const horodatage = new Date().toLocaleString("fr-FR");
       const articles = Object.entries(panier).map(([nom, info]) => `${info.qte}x ${nom}`).join(", ");
       const suffixeClient = client ? ` (${client})` : "";
-      historiqueLignes.push(`[${horodatage}] [${mode}]${suffixeClient} : ${articles} -> ${montant.toFixed(2)} €`);
+      historiqueLignes.push(`[${horodatage}] [${nomTablette}] [${mode}]${suffixeClient} : ${articles} -> ${montant.toFixed(2)} €`);
       sauvegarderEtat();
     }
 
-    // Encaissement espèces
     function validerEspeces() {
       if (totalCommande === 0) return;
       const brut = document.getElementById("montantRecu").value.replace(",", ".").trim();
@@ -601,7 +703,6 @@
       setTimeout(effacerPanier, 1500);
     }
 
-    // Encaissement carte bancaire
     function encaisserCB() {
       if (totalCommande === 0) return;
       ventesTotales.cb += totalCommande;
@@ -611,17 +712,50 @@
       setTimeout(effacerPanier, 1500);
     }
 
-    // Gestion des notes / ardoises clients
+    // Gestion des notes clients (sélection d'une note existante ou création d'une nouvelle note)
     function ouvrirModalNote() {
       if (totalCommande === 0) return;
       document.getElementById("nomClientNote").value = "";
+      document.getElementById("zoneNouvelleNote").style.display = "none";
+      rafraichirNotesPourAjout();
       document.getElementById("modalNote").style.display = "flex";
+    }
+
+    function rafraichirNotesPourAjout() {
+      const zone = document.getElementById("listeNotesExistantes");
+      const noms = Object.keys(notesClients);
+
+      if (noms.length === 0) {
+        zone.innerHTML = "<p>Aucune note en cours. Cliquez sur « Créer nouvelle note ».</p>";
+        document.getElementById("zoneNouvelleNote").style.display = "block";
+        document.getElementById("nomClientNote").focus();
+        return;
+      }
+
+      zone.innerHTML = "<p style='margin:0 0 8px 0;'>Choisir une note existante :</p>" + noms.map((nom) => {
+        const totalPers = notesClients[nom].reduce((acc, item) => acc + item.prix, 0);
+        const nomEchappe = nom.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        return `
+          <div class="note-item">
+            <span><strong>${nom}</strong> (${totalPers.toFixed(2)} €)</span>
+            <button class="btn-orange" style="padding:8px 12px;" onclick="ajouterPanierANote('${nomEchappe}')">Ajouter</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function afficherChampNouvelleNote() {
+      document.getElementById("zoneNouvelleNote").style.display = "block";
       document.getElementById("nomClientNote").focus();
     }
 
-    function validerCompte() {
+    function validerNouvelleNote() {
       const nom = document.getElementById("nomClientNote").value.trim();
       if (!nom) return;
+      ajouterPanierANote(nom);
+    }
+
+    function ajouterPanierANote(nom) {
       if (!notesClients[nom]) notesClients[nom] = [];
       Object.entries(panier).forEach(([nomProd, info]) => {
         for (let i = 0; i < info.qte; i++) {
@@ -632,7 +766,7 @@
       enregistrerVentesEtHistorique("NOTE", totalCommande, nom);
       fermerModal("modalNote");
       document.getElementById("afficheRendu").style.color = "#e67e22";
-      document.getElementById("afficheRendu").textContent = `Ajouté au compte de ${nom}`;
+      document.getElementById("afficheRendu").textContent = `Ajouté à la note de ${nom}`;
       setTimeout(effacerPanier, 1500);
     }
 
@@ -652,11 +786,12 @@
       }
       noms.forEach((nom) => {
         const totalPers = notesClients[nom].reduce((acc, item) => acc + item.prix, 0);
+        const nomEchappe = nom.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         const div = document.createElement("div");
         div.className = "note-item";
         div.innerHTML = `
           <span><strong>${nom}</strong> - ${totalPers.toFixed(2)} €</span>
-          <button class="btn-vert" style="padding:8px 12px;" onclick="reglerNote('${nom.replace(/'/g, "\\'")}')">Régler</button>
+          <button class="btn-vert" style="padding:8px 12px;" onclick="reglerNote('${nomEchappe}')">Régler</button>
         `;
         zone.appendChild(div);
       });
@@ -670,7 +805,6 @@
       document.getElementById("infoNotes").textContent = `Note de ${nom} réglée avec succès !`;
     }
 
-    // Sécurité et page de paramétrage
     function ouvrirMotDePasse() {
       document.getElementById("champMdp").value = "";
       document.getElementById("erreurMdp").textContent = "";
@@ -689,6 +823,7 @@
 
     function ouvrirParametres() {
       document.getElementById("infoParam").textContent = "";
+      document.getElementById("nomTablette").value = nomTablette;
       rafraichirBilanModal();
       document.getElementById("modalParam").style.display = "flex";
     }
@@ -696,6 +831,7 @@
     function rafraichirBilanModal() {
       const totalJour = ventesTotales.especes + ventesTotales.cb + ventesTotales.notes;
       document.getElementById("contenuBilan").textContent =
+        `Appareil : ${nomTablette}\n` +
         `💵 Ventes Espèces : ${ventesTotales.especes.toFixed(2)} €\n` +
         `💳 Ventes Carte (CB) : ${ventesTotales.cb.toFixed(2)} €\n` +
         `📋 Enregistré sur Notes : ${ventesTotales.notes.toFixed(2)} €\n` +
@@ -706,14 +842,6 @@
       zoneProd.innerHTML = produits.map(([nom]) =>
         `<div style="padding:3px 0;">${nom} : <strong>${ventesParProduit[nom] || 0} vendu(s)</strong></div>`
       ).join("");
-    }
-
-    function adminViderPanier() {
-      if (confirm("Voulez-vous vraiment vider le panier en cours ?")) {
-        effacerPanier();
-        document.getElementById("infoParam").style.color = "green";
-        document.getElementById("infoParam").textContent = "Panier vidé avec succès !";
-      }
     }
 
     function reinitialiserBilan() {
@@ -727,10 +855,11 @@
       }
     }
 
-    // Export du bilan et de l'historique en fichier texte (.txt)
-    function exporterHistoriqueTxt() {
+    function genererTexteBilan() {
       const totalJour = ventesTotales.especes + ventesTotales.cb + ventesTotales.notes;
-      let texte = "=== BILAN BUVETTE ===\n";
+      let texte = "=== BILAN BUVETTE USSOB ===\n";
+      texte += `Appareil : ${nomTablette}\n`;
+      texte += `Date d'édition : ${new Date().toLocaleString("fr-FR")}\n\n`;
       texte += `Espèces : ${ventesTotales.especes.toFixed(2)} €\n`;
       texte += `CB : ${ventesTotales.cb.toFixed(2)} €\n`;
       texte += `Notes : ${ventesTotales.notes.toFixed(2)} €\n`;
@@ -739,9 +868,11 @@
       produits.forEach(([nom]) => {
         texte += `${nom} : ${ventesParProduit[nom] || 0} vendu(s)\n`;
       });
-      texte += "\n=== HISTORIQUE DES VENTES ===\n";
-      texte += historiqueLignes.length ? historiqueLignes.join("\n") : "Aucune vente enregistrée.";
+      return texte;
+    }
 
+    function exporterHistoriqueTxt() {
+      const texte = genererTexteBilan();
       const blob = new Blob([texte], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const lien = document.createElement("a");
@@ -752,11 +883,49 @@
       URL.revokeObjectURL(url);
     }
 
+    function envoyerZparMail() {
+      mettreAJourNomTablette();
+      const infoParam = document.getElementById("infoParam");
+
+      if (EMAILJS_PUBLIC_KEY === "VOTRE_PUBLIC_KEY" || EMAILJS_SERVICE_ID === "VOTRE_SERVICE_ID") {
+        infoParam.style.color = "red";
+        infoParam.textContent = "⚠️ Veuillez renseigner vos identifiants EmailJS dans le code !";
+        return;
+      }
+
+      infoParam.style.color = "#0284c7";
+      infoParam.textContent = "⏳ Envoi du bilan Z par e-mail en cours...";
+
+      const paramsTemplate = {
+        nom_tablette: nomTablette,
+        date: new Date().toLocaleDateString("fr-FR"),
+        contenu_bilan: genererTexteBilan(),
+        to_email: EMAIL_DESTINATAIRE
+      };
+
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, paramsTemplate)
+        .then(function() {
+          infoParam.style.color = "green";
+          infoParam.textContent = "✅ Bilan Z envoyé avec succès !";
+
+          setTimeout(() => {
+            const reponse = confirm("Le bilan Z a bien été envoyé par e-mail.\n\nSouhaitez-vous réinitialiser le bilan de la journée ?");
+            if (reponse) {
+              reinitialiserBilan();
+            }
+          }, 300);
+
+        }, function(erreur) {
+          infoParam.style.color = "red";
+          infoParam.textContent = "❌ Échec de l'envoi (Vérifiez la connexion Internet).";
+          console.error("Erreur EmailJS :", erreur);
+        });
+    }
+
     function fermerModal(id) {
       document.getElementById(id).style.display = "none";
     }
 
-    // Initialisation au chargement de la page
     afficherProduits();
     actualiserPanier();
   </script>
